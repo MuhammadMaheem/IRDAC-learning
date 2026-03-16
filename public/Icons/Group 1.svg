@@ -1,0 +1,19 @@
+<svg width="13" height="128" viewBox="0 0 13 128" fill="none" xmlns="http://www.w3.org/2000/svg">
+<mask id="path-1-inside-1_291_3915" fill="white">
+<path d="M0 12H13V20H8C3.58172 20 0 16.4183 0 12Z"/>
+</mask>
+<path d="M0 12H13H0M13 22H8C2.47715 22 -2 17.5228 -2 12H2C2 15.3137 4.68629 18 8 18H13V22ZM8 22C2.47715 22 -2 17.5228 -2 12H2C2 15.3137 4.68629 18 8 18V22ZM8 18M13 12V20V12" fill="#2D2F39" mask="url(#path-1-inside-1_291_3915)"/>
+<mask id="path-3-inside-2_291_3915" fill="white">
+<path d="M0 48H13V56H8C3.58172 56 0 52.4183 0 48Z"/>
+</mask>
+<path d="M0 48H13H0M13 58H8C2.47715 58 -2 53.5228 -2 48H2C2 51.3137 4.68629 54 8 54H13V58ZM8 58C2.47715 58 -2 53.5228 -2 48H2C2 51.3137 4.68629 54 8 54V58ZM8 54M13 48V56V48" fill="#2D2F39" mask="url(#path-3-inside-2_291_3915)"/>
+<mask id="path-5-inside-3_291_3915" fill="white">
+<path d="M0 84H13V92H8C3.58172 92 0 88.4183 0 84Z"/>
+</mask>
+<path d="M0 84H13H0M13 94H8C2.47715 94 -2 89.5228 -2 84H2C2 87.3137 4.68629 90 8 90H13V94ZM8 94C2.47715 94 -2 89.5228 -2 84H2C2 87.3137 4.68629 90 8 90V94ZM8 90M13 84V92V84" fill="#2D2F39" mask="url(#path-5-inside-3_291_3915)"/>
+<mask id="path-7-inside-4_291_3915" fill="white">
+<path d="M0 120H13V128H8C3.58172 128 0 124.418 0 120Z"/>
+</mask>
+<path d="M0 120H13H0M13 130H8C2.47715 130 -2 125.523 -2 120H2C2 123.314 4.68629 126 8 126H13V130ZM8 130C2.47715 130 -2 125.523 -2 120H2C2 123.314 4.68629 126 8 126V130ZM8 126M13 120V128V120" fill="#2D2F39" mask="url(#path-7-inside-4_291_3915)"/>
+<rect width="2" height="120.784" fill="#2D2F39"/>
+</svg>

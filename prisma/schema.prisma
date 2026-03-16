@@ -1,0 +1,383 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ─── ENUMS ──────────────────────────────────────────────
+
+enum UserRole {
+  admin
+  member
+  viewer
+}
+
+enum CourseType {
+  course
+  webinar
+  workshop
+}
+
+enum CourseCategory {
+  insurance
+  finance
+  policy
+  leadership
+}
+
+enum AdvisorySector {
+  Financial
+  Healthcare
+  Technology
+  Manufacturing
+}
+
+enum ResearchContentType {
+  policy_insight
+  research_paper
+  brief
+}
+
+enum ActivityType {
+  viewed
+  downloaded
+  enrolled
+  saved
+}
+
+enum LearningProgressType {
+  course
+  webinar
+  completed
+}
+
+enum ApplicationStatus {
+  pending
+  reviewed
+  accepted
+  rejected
+}
+
+enum InquiryStatus {
+  new
+  in_progress
+  resolved
+  closed
+}
+
+// ─── USER & AUTH ────────────────────────────────────────
+
+model User {
+  id           String   @id @default(uuid())
+  name         String
+  email        String   @unique
+  passwordHash String   @map("password_hash")
+  role         UserRole @default(member)
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  advisorApplications AdvisorApplication[]
+  researchPapers      ResearchPaper[]
+  courses             Course[]
+  activities          UserActivity[]
+  learningProgress    UserLearningProgress[]
+  enrollments         Enrollment[]
+
+  @@map("users")
+}
+
+// ─── LEARNING ───────────────────────────────────────────
+
+model Course {
+  id                 String         @id @default(uuid())
+  title              String
+  instructorName     String         @map("instructor_name")
+  description        String
+  image              String?
+  durationHours      Int            @default(0) @map("duration_hours")
+  durationMinutes    Int            @default(0) @map("duration_minutes")
+  durationLabel      String?        @map("duration_label")
+  courseType         CourseType     @map("course_type")
+  category           CourseCategory
+  published          Boolean        @default(false)
+  publishedAt        DateTime?      @map("published_at")
+  schedule           String?
+  targetAudience     String?        @map("target_audience")
+  learningObjectives String?        @map("learning_objectives")
+  createdAt          DateTime       @default(now()) @map("created_at")
+  updatedAt          DateTime       @updatedAt @map("updated_at")
+
+  createdById String?          @map("created_by_id")
+  createdBy   User?            @relation(fields: [createdById], references: [id])
+  modules     CourseModule[]
+  materials   CourseMaterial[]
+  enrollments Enrollment[]
+
+  @@map("courses")
+}
+
+model CourseModule {
+  id          String   @id @default(uuid())
+  courseId    String   @map("course_id")
+  image       String?
+  date        String?
+  duration    String?
+  description String
+  sortOrder   Int      @default(0) @map("sort_order")
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  course Course @relation(fields: [courseId], references: [id], onDelete: Cascade)
+
+  @@map("course_modules")
+}
+
+model CourseMaterial {
+  id            String   @id @default(uuid())
+  courseId      String   @map("course_id")
+  fileName      String   @map("file_name")
+  fileUrl       String   @map("file_url")
+  fileSizeBytes Int?     @map("file_size_bytes")
+  mimeType      String?  @map("mime_type")
+  createdAt     DateTime @default(now()) @map("created_at")
+
+  course Course @relation(fields: [courseId], references: [id], onDelete: Cascade)
+
+  @@map("course_materials")
+}
+
+model Enrollment {
+  id         String   @id @default(uuid())
+  userId     String   @map("user_id")
+  courseId   String   @map("course_id")
+  progress   Int      @default(0)
+  enrolledAt DateTime @default(now()) @map("enrolled_at")
+
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  course Course @relation(fields: [courseId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, courseId])
+  @@map("enrollments")
+}
+
+model Webinar {
+  id        String   @id @default(uuid())
+  title     String
+  date      String
+  part      String?
+  duration  String
+  thumbnail String?
+  comments  String?
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@map("webinars")
+}
+
+model LearningGuide {
+  id          String   @id @default(uuid())
+  title       String
+  description String
+  buttonLabel String   @map("button_label")
+  fileUrl     String?  @map("file_url")
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  @@map("learning_guides")
+}
+
+// ─── RESEARCH ───────────────────────────────────────────
+
+model ResearchPaper {
+  id            String   @id @default(uuid())
+  title         String
+  policyInsight String?  @map("policy_insight")
+  summary       String?
+  date          String
+  comments      String?
+  description   String
+  pdfUrl        String?  @map("pdf_url")
+  published     Boolean  @default(false)
+  createdAt     DateTime @default(now()) @map("created_at")
+  updatedAt     DateTime @updatedAt @map("updated_at")
+
+  authorId     String?                    @map("author_id")
+  author       User?                      @relation(fields: [authorId], references: [id])
+  contentTypes ResearchPaperContentType[]
+  mediaFiles   ResearchMediaFile[]
+  sourceUrls   ResearchSourceUrl[]
+
+  @@map("research_papers")
+}
+
+model ResearchPaperContentType {
+  id              String              @id @default(uuid())
+  researchPaperId String              @map("research_paper_id")
+  contentType     ResearchContentType @map("content_type")
+
+  paper ResearchPaper @relation(fields: [researchPaperId], references: [id], onDelete: Cascade)
+
+  @@unique([researchPaperId, contentType])
+  @@map("research_paper_content_types")
+}
+
+model ResearchMediaFile {
+  id              String   @id @default(uuid())
+  researchPaperId String   @map("research_paper_id")
+  fileName        String   @map("file_name")
+  fileUrl         String   @map("file_url")
+  fileSizeBytes   Int?     @map("file_size_bytes")
+  mimeType        String?  @map("mime_type")
+  createdAt       DateTime @default(now()) @map("created_at")
+
+  paper ResearchPaper @relation(fields: [researchPaperId], references: [id], onDelete: Cascade)
+
+  @@map("research_media_files")
+}
+
+model ResearchSourceUrl {
+  id              String @id @default(uuid())
+  researchPaperId String @map("research_paper_id")
+  url             String
+
+  paper ResearchPaper @relation(fields: [researchPaperId], references: [id], onDelete: Cascade)
+
+  @@map("research_source_urls")
+}
+
+// ─── ADVISORY ───────────────────────────────────────────
+
+model CaseStudy {
+  id          String         @id @default(uuid())
+  title       String
+  description String
+  sector      AdvisorySector
+  image       String
+  createdAt   DateTime       @default(now()) @map("created_at")
+
+  @@map("case_studies")
+}
+
+model AdvisoryService {
+  id          String   @id @default(uuid())
+  title       String
+  description String
+  focusAreas  String?  @map("focus_areas")
+  methodology String?
+  published   Boolean  @default(false)
+  image       String?
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  materials  AdvisoryMaterial[]
+  inquiries  AdvisoryInquiry[]
+
+  @@map("advisory_services")
+}
+
+model AdvisoryMaterial {
+  id                String   @id @default(uuid())
+  advisoryServiceId String   @map("advisory_service_id")
+  fileName          String   @map("file_name")
+  fileUrl           String   @map("file_url")
+  mimeType          String?  @map("mime_type")
+  createdAt         DateTime @default(now()) @map("created_at")
+
+  service AdvisoryService @relation(fields: [advisoryServiceId], references: [id], onDelete: Cascade)
+
+  @@map("advisory_materials")
+}
+
+model AdvisoryInquiry {
+  id                String        @id @default(uuid())
+  advisoryServiceId String?       @map("advisory_service_id")
+  name              String
+  email             String
+  phone             String?
+  message           String
+  status            InquiryStatus @default(new)
+  createdAt         DateTime      @default(now()) @map("created_at")
+
+  service AdvisoryService? @relation(fields: [advisoryServiceId], references: [id])
+
+  @@map("advisory_inquiries")
+}
+
+model AdvisorApplication {
+  id               String            @id @default(uuid())
+  userId           String?           @map("user_id")
+  fullName         String            @map("full_name")
+  email            String
+  phoneNumber      String            @map("phone_number")
+  linkedInUrl      String?           @map("linkedin_url")
+  websiteUrl       String?           @map("website_url")
+  currentJobTitle  String?           @map("current_job_title")
+  companyName      String?           @map("company_name")
+  industry         String?
+  areasOfExpertise String?           @map("areas_of_expertise")
+  professionalBio  String?           @map("professional_bio")
+  education        String?
+  certifications   String?
+  credentialsBio   String?           @map("credentials_bio")
+  hourlyRate       String?           @map("hourly_rate")
+  availabilityWeek String?           @map("availability_week")
+  availabilityTime String?           @map("availability_time")
+  timeZone         String?           @map("time_zone")
+  attachmentName   String?           @map("attachment_name")
+  status           ApplicationStatus @default(pending)
+  createdAt        DateTime          @default(now()) @map("created_at")
+
+  user User? @relation(fields: [userId], references: [id])
+
+  @@map("advisor_applications")
+}
+
+// ─── DASHBOARD / ACTIVITY ───────────────────────────────
+
+model UserActivity {
+  id        String       @id @default(uuid())
+  userId    String       @map("user_id")
+  type      ActivityType
+  label     String
+  title     String
+  iconPath  String?      @map("icon_path")
+  createdAt DateTime     @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("user_activities")
+}
+
+model UserLearningProgress {
+  id       String               @id @default(uuid())
+  userId   String               @map("user_id")
+  type     LearningProgressType
+  label    String
+  title    String
+  progress Int?
+  iconPath String?              @map("icon_path")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("user_learning_progress")
+}
+
+model Announcement {
+  id        String   @id @default(uuid())
+  type      String
+  content   String
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@map("announcements")
+}
+
+// ─── MARKETING ──────────────────────────────────────────
+
+model BoardMember {
+  id          String @id @default(uuid())
+  name        String
+  role        String
+  description String
+
+  @@map("board_members")
+}
